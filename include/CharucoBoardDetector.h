@@ -5,7 +5,8 @@
 #include "Detector.h"
 #include <opencv2/aruco/charuco.hpp>
 #include <sensor_msgs/Image.h>
-
+#include <opencv2/opencv.hpp>
+#include <opencv2/aruco.hpp>
 class CharucoBoardDetector: public Detector {
 public:
   explicit CharucoBoardDetector(const ros::NodeHandle &nh)
@@ -22,4 +23,8 @@ protected:
 
   void startImpl() override;
   void onImageImpl(const sensor_msgs::ImageConstPtr &img) override;
+  void testdrawAxis(double x,double y,double z,cv::InputOutputArray image, cv::InputArray cameraMatrix, cv::InputArray distCoeffs,
+              cv::InputArray rvec, cv::InputArray tvec, float length);
+  void realWorldToTool(geometry_msgs::PoseStamped &rePose,geometry_msgs::TransformStamped &cameraToWorld);
+
 };

@@ -1,11 +1,14 @@
 /* Copyright (c) 2012-2019 ImFusion GmbH, Munich, Germany. All rights reserved.
  */
 #include "ArucoMarkerDetector.h"
+#include <opencv2/opencv.hpp>       // includes most OpenCV modules
+#include <opencv2/calib3d.hpp>      // specifically for solvePnP, Rodrigues, etc.
 
 #include <sensor_msgs/image_encodings.h>
 #include <tf2_geometry_msgs/tf2_geometry_msgs.h>
 #include <cv_bridge/cv_bridge.h>
-
+#include <opencv2/imgproc/imgproc.hpp> 
+#include <opencv2/highgui/highgui.hpp>
 using namespace cv;
 using namespace std;
 
@@ -32,10 +35,13 @@ void ArucoMarkerDetector::onImageImpl(const sensor_msgs::ImageConstPtr &img) {
   aruco::detectMarkers(image->image, dictionary, corners,
                        ids, detectorParams, rejected);
   if (!ids.empty())
+  {
     aruco::estimatePoseSingleMarkers(
         corners, markerSideLengthMeters,
         cameraParameters->cameraMatrix, cameraParameters->distorsionCoeff,
         rvecs, tvecs);
+  }
+
 
   // publish to tf
   std_msgs::Header hdr;
@@ -44,7 +50,7 @@ void ArucoMarkerDetector::onImageImpl(const sensor_msgs::ImageConstPtr &img) {
 
   for (unsigned long i = 0; i < ids.size(); i++) {
     tf2::Transform cameraToMarker_i =
-        rotationAndTranslationVectorsToTransform(rvecs[i], tvecs[i]);
+        rotationAndTranslationVectorsToTransform(rvecs[i], tvecs[i], true);
     if (referenceFrame != cameraFrame)
     {
       cameraToMarker_i = *cameraToReference*cameraToMarker_i;

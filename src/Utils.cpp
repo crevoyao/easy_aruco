@@ -19,10 +19,15 @@ cv::Vec3d rotationVectorWithROSAxes(const cv::Vec3d &Rvec) {
 }
 
 tf2::Transform rotationAndTranslationVectorsToTransform(const cv::Vec3d &Rvec,
-                                                        const cv::Vec3d &Tvec) {
+                                                        const cv::Vec3d &Tvec, bool Calibration) {
   cv::Mat rot(3, 3, CV_64FC1);
+  if(Calibration)
+  {
   cv::Rodrigues(rotationVectorWithROSAxes(Rvec), rot);
-
+  }
+  else{
+  cv::Rodrigues(Rvec, rot);
+  }
   tf2::Matrix3x3 tf_rot(
       rot.at<double>(0, 0), rot.at<double>(0, 1), rot.at<double>(0, 2),
       rot.at<double>(1, 0), rot.at<double>(1, 1), rot.at<double>(1, 2),

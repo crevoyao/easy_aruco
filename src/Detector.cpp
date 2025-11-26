@@ -15,11 +15,11 @@ void Detector::onCameraInfo(const sensor_msgs::CameraInfo &cam_info) {
 
   Mat &cameraMatrix = newParams->cameraMatrix;
   cameraMatrix.setTo(0);
-  cameraMatrix.at<double>(0, 0) = cam_info.P[0];
+  cameraMatrix.at<double>(0, 0) = 585.0;//cam_info.P[0];
   cameraMatrix.at<double>(0, 1) = cam_info.P[1];
   cameraMatrix.at<double>(0, 2) = cam_info.P[2];
   cameraMatrix.at<double>(1, 0) = cam_info.P[4];
-  cameraMatrix.at<double>(1, 1) = cam_info.P[5];
+  cameraMatrix.at<double>(1, 1) = 585.0;//cam_info.P[5];
   cameraMatrix.at<double>(1, 2) = cam_info.P[6];
   cameraMatrix.at<double>(2, 0) = cam_info.P[8];
   cameraMatrix.at<double>(2, 1) = cam_info.P[9];
@@ -48,7 +48,16 @@ void Detector::onImage(const sensor_msgs::ImageConstPtr &img) {
   if (!cameraParameters || !cameraToReference)
     return;
 
+  if(2 != taskState)
+  {
+    sendTarget = false;
+    return;
+  }
   onImageImpl(img);
+}
+
+void Detector::taskStateCallback(const std_msgs::Int16::ConstPtr& msg) {
+   taskState = msg->data;
 }
 
 void Detector::start() {
@@ -61,6 +70,7 @@ void Detector::start() {
   nh.param<string>("camera_image_topic", cameraImageTopic,
                    cameraNamespace + "/image_rect_color");
 
+  std::cout << "cong: " << cameraImageTopic << " " << cameraInfoTopic << std::endl;
   if (referenceFrame.empty())
     referenceFrame = cameraFrame;
 
@@ -68,9 +78,11 @@ void Detector::start() {
   listener = std::make_unique<tf2_ros::TransformListener>(buffer);
 
   debugImagePublisher = nh.advertise<sensor_msgs::Image>("debug_image", 1);
+  realworld2Tool = nh.advertise<geometry_msgs::Twist>("/realworld2Tool", 1);
   cameraInfoSubscriberOnce =
       nh.subscribe(cameraInfoTopic, 1, &Detector::onCameraInfo, this);
 
+  taskStateSub = nh.subscribe("/task_state", 1, &Detector::taskStateCallback, this);
   startImpl();
 
   imageSubscriber = nh.subscribe(cameraImageTopic, 5, &Detector::onImage, this);

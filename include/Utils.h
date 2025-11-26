@@ -16,6 +16,6 @@ struct CameraParameters {
 cv::Vec3d rotationVectorWithROSAxes(const cv::Vec3d &Rvec);
 
 tf2::Transform
-rotationAndTranslationVectorsToTransform(const cv::Vec3d &Rvec, const cv::Vec3d &Tvec);
+rotationAndTranslationVectorsToTransform(const cv::Vec3d &Rvec, const cv::Vec3d &Tvec,bool Calibration);
 
 cv::aruco::PREDEFINED_DICTIONARY_NAME arucoDictionaryIdFromString(const std::string& idString);
