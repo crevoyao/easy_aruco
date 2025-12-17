@@ -15,16 +15,17 @@ void Detector::onCameraInfo(const sensor_msgs::CameraInfo &cam_info) {
 
   Mat &cameraMatrix = newParams->cameraMatrix;
   cameraMatrix.setTo(0);
-  cameraMatrix.at<double>(0, 0) = 585.0;//cam_info.P[0];
-  cameraMatrix.at<double>(0, 1) = cam_info.P[1];
-  cameraMatrix.at<double>(0, 2) = cam_info.P[2];
-  cameraMatrix.at<double>(1, 0) = cam_info.P[4];
-  cameraMatrix.at<double>(1, 1) = 585.0;//cam_info.P[5];
-  cameraMatrix.at<double>(1, 2) = cam_info.P[6];
-  cameraMatrix.at<double>(2, 0) = cam_info.P[8];
-  cameraMatrix.at<double>(2, 1) = cam_info.P[9];
-  cameraMatrix.at<double>(2, 2) = cam_info.P[10];
+  cameraMatrix.at<double>(0, 0) = 602.09;//cam_info.P[0];
+  cameraMatrix.at<double>(0, 1) = 0;
+  cameraMatrix.at<double>(0, 2) = 326.478;
+  cameraMatrix.at<double>(1, 0) = 0;
+  cameraMatrix.at<double>(1, 1) = 602.833;//cam_info.P[5];
+  cameraMatrix.at<double>(1, 2) = 250.44;
+  cameraMatrix.at<double>(2, 0) = 0;
+  cameraMatrix.at<double>(2, 1) = 0;
+  cameraMatrix.at<double>(2, 2) = 1;
 
+  
   for (int i = 0; i < 4; ++i)
     newParams->distorsionCoeff.at<double>(i, 0) = 0;
 
@@ -74,6 +75,7 @@ void Detector::start() {
   if (referenceFrame.empty())
     referenceFrame = cameraFrame;
 
+  std::cout << referenceFrame << std::endl;
   broadcaster = std::make_unique<tf2_ros::TransformBroadcaster>();
   listener = std::make_unique<tf2_ros::TransformListener>(buffer);
 
